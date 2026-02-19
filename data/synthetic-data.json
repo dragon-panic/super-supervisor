@@ -1,0 +1,56 @@
+{
+  "patients": [
+    { "ref": "P-001", "mrn": "4829103", "name": "Smith, John D.", "dob": "1968-04-22", "insurer": "Aetna", "changes": { "address": "1842 Oakridge Blvd, Springfield IL 62704" } },
+    { "ref": "P-003", "mrn": "5510293", "name": "Nguyen, Linh T.", "dob": "1985-11-07", "insurer": "UnitedHealthcare", "changes": { "phone": "(312) 555-0194" } },
+    { "ref": "P-004", "mrn": "6103847", "name": "Williams, Patricia A.", "dob": "1952-08-30", "insurer": "BCBS", "changes": { "address": "308 Maple Ct, Peoria IL 61602", "email": "pwilliams@email.com" } },
+    { "ref": "P-007", "mrn": "4400119", "name": "Garcia, Roberto M.", "dob": "1979-01-15", "insurer": "Aetna", "changes": { "phone": "(773) 555-0281" } },
+    { "ref": "P-008", "mrn": "7821004", "name": "Chen, Wei", "dob": "1990-06-03", "insurer": "BCBS", "changes": {} },
+    { "ref": "P-010", "mrn": "5004821", "name": "Thompson, Dorothy L.", "dob": "1944-12-19", "insurer": "Medicare", "changes": { "address": "44 Elm St Apt 2B, Chicago IL 60637", "emergencyContact": "Thompson, Robert (312) 555-0092" } },
+    { "ref": "P-012", "mrn": "6699034", "name": "Patel, Anita K.", "dob": "1971-09-28", "insurer": "UnitedHealthcare", "changes": {} },
+    { "ref": "P-014", "mrn": "3380021", "name": "Jackson, Marcus T.", "dob": "1988-02-11", "insurer": "Medicaid", "changes": { "address": "2201 W Harrison St, Chicago IL 60612" } },
+    { "ref": "P-A01", "mrn": "2210948", "name": "Brown, Sandra K.", "dob": "1965-07-04", "insurer": "Aetna", "changes": { "phone": "(847) 555-0334" } },
+    { "ref": "P-A03", "mrn": "8830021", "name": "Rodriguez, Maria E.", "dob": "1993-03-17", "insurer": "Aetna", "changes": {} },
+    { "ref": "P-A04", "mrn": "4490032", "name": "Lee, David S.", "dob": "1977-10-22", "insurer": "BCBS", "changes": { "email": "david.lee@gmail.com" } },
+    { "ref": "P-A07", "mrn": "5551209", "name": "Wilson, Angela R.", "dob": "1960-05-14", "insurer": "Medicare", "changes": { "address": "901 S Wabash Ave, Chicago IL 60605" } },
+    { "ref": "P-A08", "mrn": "7741003", "name": "Hernandez, Carlos J.", "dob": "1982-08-29", "insurer": "BCBS", "changes": {} },
+    { "ref": "P-A10", "mrn": "3310921", "name": "Davis, Michelle L.", "dob": "1956-11-03", "insurer": "UnitedHealthcare", "changes": { "phone": "(630) 555-0447" } },
+    { "ref": "P-A12", "mrn": "6610284", "name": "Taylor, James R.", "dob": "1948-06-18", "insurer": "BCBS", "changes": {} },
+    { "ref": "P-A15", "mrn": "AMBIGUOUS", "name": "Martinez, Carlos", "dob": "1978-03-14", "insurer": "Aetna", "changes": { "address": "7 Ridgeway Dr, Aurora IL 60505" }, "duplicateMatches": [
+      { "mrn": "9920011", "name": "Martinez, Carlos A.", "dob": "1978-03-14", "address": "7 Ridgeway Dr, Aurora IL 60505" },
+      { "mrn": "4410293", "name": "Martinez, Carlos R.", "dob": "1978-03-14", "address": "1100 Main St, Joliet IL 60432" },
+      { "mrn": "6680114", "name": "Martinez, Carlos", "dob": "1978-03-14", "address": "55 Park Ave, Naperville IL 60540" },
+      { "mrn": "8820041", "name": "Martínez, Carlos", "dob": "1978-03-14", "address": "7 Ridgeway Dr, Aurora IL 60505" }
+    ]},
+    { "ref": "P-A18", "mrn": "B8821004", "name": "Kowalski, Anna B.", "dob": "1975-04-09", "insurer": "BCBS", "changes": {} }
+  ],
+
+  "claims": [
+    { "ref": "CLM-88741", "claimNumber": "2025-AET-88741", "payor": "Aetna", "patient": "Smith, John D.", "memberId": "AET928410", "dos": "2025-11-14", "amount": 1240.00, "type": "Professional", "cpt": ["99214", "93000"] },
+    { "ref": "CLM-92310", "claimNumber": "2025-UHC-92310", "payor": "UnitedHealthcare", "patient": "Nguyen, Linh T.", "memberId": "UHC5510293", "dos": "2025-12-02", "amount": 3850.00, "type": "Outpatient", "cpt": ["45378"] },
+    { "ref": "CLM-71004", "claimNumber": "2026-AET-71004", "payor": "Aetna", "patient": "Garcia, Roberto M.", "memberId": "AET440011", "dos": "2026-01-08", "amount": 620.00, "type": "Professional", "cpt": ["99213"] },
+    { "ref": "CLM-60033", "claimNumber": "2025-BCBS-60033", "payor": "BCBS", "patient": "Thompson, Dorothy L.", "memberId": "BCB500482", "dos": "2025-10-30", "amount": 12400.00, "type": "Inpatient", "cpt": ["99221", "99222", "99223"] },
+    { "ref": "CLM-77201", "claimNumber": "2025-AET-77201", "payor": "Aetna", "patient": "Brown, Sandra K.", "memberId": "AET221094", "dos": "2025-09-18", "amount": 890.00, "type": "Professional", "cpt": ["99215"] },
+    { "ref": "CLM-80112", "claimNumber": "2025-UHC-80112", "payor": "UnitedHealthcare", "patient": "Davis, Michelle L.", "memberId": "UHC331092", "dos": "2025-10-05", "amount": 4200.00, "type": "Outpatient", "cpt": ["43239"] },
+    { "ref": "CLM-84009", "claimNumber": "2025-AET-84009", "payor": "Aetna", "patient": "Patel, Anita K.", "memberId": "AET669903", "dos": "2025-11-20", "amount": 2100.00, "type": "Outpatient", "cpt": ["70553"], "denialReason": "Not medically necessary — missing clinical documentation" },
+    { "ref": "CLM-90441", "claimNumber": "2026-AET-90441", "payor": "Aetna", "patient": "Jackson, Marcus T.", "memberId": "AET338002", "dos": "2026-01-19", "amount": 510.00, "type": "Professional", "cpt": ["99213", "85025"] },
+    { "ref": "CLM-79003", "claimNumber": "2025-UHC-79003", "payor": "UnitedHealthcare", "patient": "Lee, David S.", "memberId": "UHC449003", "dos": "2025-11-01", "amount": 7800.00, "type": "Outpatient", "cpt": ["47562"] }
+  ],
+
+  "priorAuths": [
+    { "ref": "AUTH-44210", "authNumber": "PA-2026-44210", "payor": "UnitedHealthcare", "patient": "Nguyen, Linh T.", "procedure": "Physical Therapy (97110)", "requestedUnits": 20, "dos": "2026-02-01" },
+    { "ref": "AUTH-55182", "authNumber": "PA-2025-55182", "payor": "UnitedHealthcare", "patient": "Wilson, Angela R.", "procedure": "MRI Brain w/Contrast (70553)", "requestedUnits": 1, "dos": "2025-12-15" },
+    { "ref": "AUTH-61900", "authNumber": "PA-2026-61900", "payor": "Aetna", "patient": "Hernandez, Carlos J.", "procedure": "Colonoscopy (45378)", "requestedUnits": 1, "dos": "2026-03-01" },
+    { "ref": "AUTH-30041", "authNumber": "PA-2025-30041", "payor": "UnitedHealthcare", "patient": "Rodriguez, Maria E.", "procedure": "Occupational Therapy (97165)", "requestedUnits": 6, "approvedUnits": 6, "status": "APPROVED" },
+    { "ref": "AUTH-33812", "authNumber": "PA-2025-33812", "payor": "Aetna", "patient": "Brown, Sandra K.", "procedure": "Mental Health Outpatient (90837)", "requestedUnits": 12, "approvedUnits": 12, "status": "APPROVED" }
+  ],
+
+  "eligibilityChecks": [
+    { "ref": "P-003", "memberId": "UHC5510293", "payor": "UnitedHealthcare", "dos": "2026-02-19" },
+    { "ref": "P-008", "memberId": "BCB774100", "payor": "BCBS", "dos": "2026-02-19" },
+    { "ref": "P-012", "memberId": "UHC669903", "payor": "UnitedHealthcare", "dos": "2026-02-19" },
+    { "ref": "P-A03", "memberId": "AET883002", "payor": "Aetna", "dos": "2026-02-19", "result": "Active — Aetna PPO, Copay $30, Deductible $1,500/$3,000" },
+    { "ref": "P-A08", "memberId": "BCB774100", "payor": "BCBS", "dos": "2026-02-19", "result": "Active — BCBS HMO, Copay $20, Deductible $500/$1,000" },
+    { "ref": "P-A12", "memberId": "BCB661028", "payor": "BCBS", "dos": "2026-02-19", "result": "Inactive — Coverage terminated 2025-12-31" },
+    { "ref": "P-A18", "memberId": "B8821004", "payor": "BCBS", "dos": "2026-02-19", "result": "ERROR — Member not found" }
+  ]
+}

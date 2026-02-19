@@ -1,0 +1,136 @@
+{
+  "taskTypes": {
+    "update_demographics": {
+      "label": "Update Patient Demographics",
+      "system": "EPIC EMR",
+      "requiredCapability": "update_demographics",
+      "avgDurationSec": 55,
+      "slaMinutes": 5,
+      "steps": [
+        { "label": "Authenticating to EPIC", "range": [0, 18], "mfaRisk": 0.25 },
+        { "label": "Searching patient record", "range": [18, 35], "captchaRisk": 0.10 },
+        { "label": "Verifying patient identity", "range": [35, 52], "reviewRisk": 0.08 },
+        { "label": "Updating demographics fields", "range": [52, 78], "errorRisk": 0.05 },
+        { "label": "Confirming and saving", "range": [78, 95], "errorRisk": 0.03 },
+        { "label": "Logging session activity", "range": [95, 100] }
+      ]
+    },
+    "check_claim_status": {
+      "label": "Check Claim Status",
+      "system": "Payor Portal",
+      "requiredCapability": "check_claim_status",
+      "avgDurationSec": 45,
+      "slaMinutes": 4,
+      "steps": [
+        { "label": "Authenticating to portal", "range": [0, 20], "mfaRisk": 0.35 },
+        { "label": "Navigating to Claims", "range": [20, 38], "captchaRisk": 0.15 },
+        { "label": "Searching by claim number", "range": [38, 58], "errorRisk": 0.06 },
+        { "label": "Retrieving status details", "range": [58, 80] },
+        { "label": "Recording result", "range": [80, 100] }
+      ]
+    },
+    "verify_eligibility": {
+      "label": "Verify Patient Eligibility",
+      "system": "Payor Gateway",
+      "requiredCapability": "verify_eligibility",
+      "avgDurationSec": 30,
+      "slaMinutes": 3,
+      "steps": [
+        { "label": "Authenticating to gateway", "range": [0, 22], "mfaRisk": 0.10 },
+        { "label": "Submitting eligibility request", "range": [22, 55], "errorRisk": 0.08 },
+        { "label": "Parsing coverage response", "range": [55, 80] },
+        { "label": "Recording eligibility result", "range": [80, 100] }
+      ]
+    },
+    "check_prior_auth": {
+      "label": "Check Prior Authorization",
+      "system": "Payor Portal",
+      "requiredCapability": "check_prior_auth",
+      "avgDurationSec": 50,
+      "slaMinutes": 5,
+      "steps": [
+        { "label": "Authenticating to portal", "range": [0, 20], "mfaRisk": 0.20 },
+        { "label": "Searching auth by number", "range": [20, 42], "captchaRisk": 0.12 },
+        { "label": "Retrieving auth details", "range": [42, 68] },
+        { "label": "Checking approved units", "range": [68, 85] },
+        { "label": "Recording auth status", "range": [85, 100] }
+      ]
+    }
+  },
+
+  "preSeededQueue": [
+    { "id": "T-1001", "type": "update_demographics", "priority": "high", "patientRef": "P-001", "queuedAt": -480 },
+    { "id": "T-1002", "type": "check_claim_status", "priority": "high", "claimRef": "CLM-88741", "queuedAt": -460 },
+    { "id": "T-1003", "type": "verify_eligibility", "priority": "normal", "patientRef": "P-003", "queuedAt": -440 },
+    { "id": "T-1004", "type": "update_demographics", "priority": "normal", "patientRef": "P-004", "queuedAt": -420 },
+    { "id": "T-1005", "type": "check_claim_status", "priority": "normal", "claimRef": "CLM-92310", "queuedAt": -400 },
+    { "id": "T-1006", "type": "check_prior_auth", "priority": "high", "authRef": "AUTH-44210", "queuedAt": -380 },
+    { "id": "T-1007", "type": "update_demographics", "priority": "normal", "patientRef": "P-007", "queuedAt": -360 },
+    { "id": "T-1008", "type": "verify_eligibility", "priority": "low", "patientRef": "P-008", "queuedAt": -340 },
+    { "id": "T-1009", "type": "check_claim_status", "priority": "high", "claimRef": "CLM-71004", "queuedAt": -320 },
+    { "id": "T-1010", "type": "update_demographics", "priority": "normal", "patientRef": "P-010", "queuedAt": -300 },
+    { "id": "T-1011", "type": "check_prior_auth", "priority": "normal", "authRef": "AUTH-55182", "queuedAt": -280 },
+    { "id": "T-1012", "type": "verify_eligibility", "priority": "normal", "patientRef": "P-012", "queuedAt": -260 },
+    { "id": "T-1013", "type": "check_claim_status", "priority": "low", "claimRef": "CLM-60033", "queuedAt": -240 },
+    { "id": "T-1014", "type": "update_demographics", "priority": "high", "patientRef": "P-014", "queuedAt": -220 },
+    { "id": "T-1015", "type": "check_prior_auth", "priority": "normal", "authRef": "AUTH-61900", "queuedAt": -200 }
+  ],
+
+  "preSeededCompleted": [
+    { "id": "T-0985", "type": "update_demographics", "patientRef": "P-A01", "status": "completed", "durationSec": 52, "agentId": "EPIC-01" },
+    { "id": "T-0986", "type": "check_claim_status", "claimRef": "CLM-77201", "status": "completed", "durationSec": 41, "agentId": "AETNA-01", "result": "APPROVED — $1,240.00" },
+    { "id": "T-0987", "type": "verify_eligibility", "patientRef": "P-A03", "status": "completed", "durationSec": 28, "agentId": "ELIG-01", "result": "Active — Aetna PPO" },
+    { "id": "T-0988", "type": "update_demographics", "patientRef": "P-A04", "status": "completed", "durationSec": 61, "agentId": "EPIC-02" },
+    { "id": "T-0989", "type": "check_claim_status", "claimRef": "CLM-80112", "status": "completed", "durationSec": 38, "agentId": "UHC-01", "result": "PENDING — Under review" },
+    { "id": "T-0990", "type": "check_prior_auth", "authRef": "AUTH-30041", "status": "completed", "durationSec": 47, "agentId": "UHC-01", "result": "APPROVED — 6 visits" },
+    { "id": "T-0991", "type": "update_demographics", "patientRef": "P-A07", "status": "completed", "durationSec": 55, "agentId": "EPIC-01" },
+    { "id": "T-0992", "type": "verify_eligibility", "patientRef": "P-A08", "status": "completed", "durationSec": 24, "agentId": "BCBS-01", "result": "Active — BCBS HMO" },
+    { "id": "T-0993", "type": "check_claim_status", "claimRef": "CLM-84009", "status": "completed", "durationSec": 43, "agentId": "AETNA-01", "result": "DENIED — Not medically necessary" },
+    { "id": "T-0994", "type": "update_demographics", "patientRef": "P-A10", "status": "completed", "durationSec": 58, "agentId": "EPIC-02" },
+    { "id": "T-0995", "type": "check_prior_auth", "authRef": "AUTH-33812", "status": "completed", "durationSec": 51, "agentId": "ELIG-01", "result": "APPROVED — 12 sessions" },
+    { "id": "T-0996", "type": "verify_eligibility", "patientRef": "P-A12", "status": "completed", "durationSec": 31, "agentId": "ELIG-01", "result": "Inactive — termed 2025-12-31" }
+  ],
+
+  "preSeededFailures": [
+    {
+      "id": "T-0997",
+      "type": "check_claim_status",
+      "claimRef": "CLM-79003",
+      "status": "failed",
+      "agentId": "UHC-01",
+      "failureReason": "mfa_timeout",
+      "failureDetail": "Supervisor did not enter MFA code within 90 seconds. Task will be requeued.",
+      "durationSec": 91
+    },
+    {
+      "id": "T-0998",
+      "type": "update_demographics",
+      "patientRef": "P-A15",
+      "status": "failed",
+      "agentId": "EPIC-01",
+      "failureReason": "duplicate_match_unresolved",
+      "failureDetail": "4 patients matched 'Martinez, Carlos' DOB 1978-03-14. No supervisor selection made within 10 minutes.",
+      "durationSec": 612
+    },
+    {
+      "id": "T-0999",
+      "type": "check_claim_status",
+      "claimRef": "CLM-90441",
+      "status": "failed",
+      "agentId": "AETNA-01",
+      "failureReason": "portal_error",
+      "failureDetail": "HTTP 503 — Aetna portal unavailable. Max retries (3) exceeded.",
+      "durationSec": 38
+    },
+    {
+      "id": "T-1000",
+      "type": "verify_eligibility",
+      "patientRef": "P-A18",
+      "status": "failed",
+      "agentId": "BCBS-01",
+      "failureReason": "member_not_found",
+      "failureDetail": "Member ID B8821004 not found in BCBS system. Verify member ID and resubmit.",
+      "durationSec": 29
+    }
+  ]
+}

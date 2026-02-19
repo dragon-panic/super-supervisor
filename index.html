@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Super Supervisor — Digital Twin Command Center</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --bg2: #111827;
+    --bg3: #1a2332;
+    --card: #1e2d42;
+    --card2: #253348;
+    --border: #2d3f5a;
+    --border2: #374760;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --blue: #3b82f6;
+    --blue2: #60a5fa;
+    --green: #10b981;
+    --green2: #34d399;
+    --yellow: #f59e0b;
+    --yellow2: #fbbf24;
+    --red: #ef4444;
+    --red2: #f87171;
+    --purple: #8b5cf6;
+    --purple2: #a78bfa;
+    --cyan: #06b6d4;
+    --orange: #f97316;
+    --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --mono: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ─────────────────────────────────────────────── */
+  #header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-shrink: 0;
+    z-index: 10;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .logo-icon {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .twin-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(16,185,129,0.12);
+    border: 1px solid rgba(16,185,129,0.3);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--green);
+  }
+
+  .twin-badge .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse-green 1.8s ease-in-out infinite;
+  }
+
+  .hstat {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .hstat-label { color: var(--text3); font-size: 11px; }
+  .hstat-val { font-weight: 700; font-size: 14px; }
+
+  .hstat-val.blue { color: var(--blue2); }
+  .hstat-val.green { color: var(--green); }
+  .hstat-val.yellow { color: var(--yellow); }
+  .hstat-val.red { color: var(--red); }
+
+  #clock {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--text2);
+    white-space: nowrap;
+  }
+
+  #speed-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 8px;
+  }
+
+  .speed-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    border-radius: 4px;
+    padding: 4px 10px;
+    cursor: pointer;
+    font-size: 11px;
+    transition: all 0.15s;
+  }
+
+  .speed-btn:hover, .speed-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+  /* ── Alert Bar ──────────────────────────────────────────── */
+  #alert-bar {
+    background: rgba(239,68,68,0.1);
+    border-bottom: 1px solid rgba(239,68,68,0.3);
+    padding: 6px 16px;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--red2);
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  #alert-bar.visible { display: flex; }
+
+  /* ── Main Layout ────────────────────────────────────────── */
+  #main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 260px 1fr 300px;
+    grid-template-rows: 1fr 180px;
+    gap: 0;
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .panel {
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .panel:last-child { border-right: none; }
+
+  .panel-hdr {
+    padding: 10px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--text3);
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .panel-hdr .badge {
+    background: var(--blue);
+    color: #fff;
+    border-radius: 10px;
+    padding: 1px 7px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .panel-hdr .badge.red { background: var(--red); }
+  .panel-hdr .badge.yellow { background: var(--yellow); color: #1a1a1a; }
+  .panel-hdr .badge.green { background: var(--green); }
+
+  .panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .panel-body::-webkit-scrollbar { width: 4px; }
+  .panel-body::-webkit-scrollbar-track { background: transparent; }
+  .panel-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  /* ── Bottom Row ─────────────────────────────────────────── */
+  #bottom {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    border-top: 1px solid var(--border);
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  #log-panel {
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  #log-tabs {
+    display: flex;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .tab {
+    padding: 8px 16px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+  .tab:hover:not(.active) { color: var(--text2); }
+
+  .tab-content { display: none; flex: 1; overflow: hidden; }
+  .tab-content.active { display: flex; flex-direction: column; }
+
+  #log-stream {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  #log-stream::-webkit-scrollbar { width: 4px; }
+  #log-stream::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  .log-entry {
+    display: flex;
+    gap: 10px;
+    padding: 2px 4px;
+    border-radius: 3px;
+    align-items: baseline;
+  }
+
+  .log-entry:hover { background: var(--bg3); }
+  .log-time { color: var(--text3); min-width: 60px; flex-shrink: 0; }
+  .log-agent { min-width: 68px; flex-shrink: 0; font-weight: 600; }
+  .log-msg { color: var(--text2); word-break: break-word; }
+  .log-entry.success .log-agent { color: var(--green); }
+  .log-entry.info .log-agent { color: var(--blue2); }
+  .log-entry.warn .log-agent { color: var(--yellow); }
+  .log-entry.error .log-agent { color: var(--red); }
+
+  /* ── Report Panel ───────────────────────────────────────── */
+  #report-panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg2);
+  }
+
+  #report-panel .panel-hdr { border-bottom: 1px solid var(--border); }
+
+  #report-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+  }
+
+  .report-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+
+  .report-row:last-child { border-bottom: none; }
+  .report-key { color: var(--text2); }
+  .report-val { font-weight: 700; font-family: var(--mono); }
+  .report-val.green { color: var(--green); }
+  .report-val.yellow { color: var(--yellow); }
+  .report-val.red { color: var(--red); }
+  .report-val.blue { color: var(--blue2); }
+
+  .report-section { font-size: 10px; font-weight: 700; color: var(--text3); letter-spacing: 0.8px; text-transform: uppercase; padding: 8px 0 4px; }
+
+  .util-bar-wrap { display: flex; align-items: center; gap: 6px; }
+  .util-bar { height: 6px; border-radius: 3px; background: var(--border); flex: 1; overflow: hidden; }
+  .util-bar-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+
+  /* ── Agent Cards ────────────────────────────────────────── */
+  .agent-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .agent-card:hover { border-color: var(--border2); background: var(--card2); }
+  .agent-card.selected { border-color: var(--blue); }
+
+  .agent-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 8px 0 0 8px;
+    background: var(--agent-color, var(--border2));
+    transition: background 0.3s;
+  }
+
+  .agent-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .agent-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    transition: background 0.3s;
+  }
+
+  .agent-dot.idle { background: var(--text3); }
+  .agent-dot.working { background: var(--blue); animation: pulse-blue 1.4s ease-in-out infinite; }
+  .agent-dot.awaiting_mfa { background: var(--yellow); animation: pulse-yellow 0.9s ease-in-out infinite; }
+  .agent-dot.awaiting_captcha { background: var(--yellow); animation: pulse-yellow 0.9s ease-in-out infinite; }
+  .agent-dot.awaiting_review { background: var(--purple); animation: pulse-purple 0.9s ease-in-out infinite; }
+  .agent-dot.error { background: var(--red); animation: pulse-red 0.7s ease-in-out infinite; }
+
+  .agent-id { font-size: 10px; font-weight: 700; font-family: var(--mono); color: var(--text3); }
+  .agent-name { font-size: 12px; font-weight: 600; color: var(--text); flex: 1; }
+  .agent-status-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .sb-idle { background: rgba(100,116,139,0.15); color: var(--text3); }
+  .sb-working { background: rgba(59,130,246,0.15); color: var(--blue2); }
+  .sb-awaiting_mfa { background: rgba(245,158,11,0.2); color: var(--yellow); }
+  .sb-awaiting_captcha { background: rgba(245,158,11,0.2); color: var(--yellow); }
+  .sb-awaiting_review { background: rgba(139,92,246,0.15); color: var(--purple2); }
+  .sb-error { background: rgba(239,68,68,0.15); color: var(--red2); }
+
+  .agent-task-info {
+    font-size: 11px;
+    color: var(--text2);
+    margin-bottom: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .agent-step {
+    font-size: 10px;
+    color: var(--text3);
+    margin-bottom: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .progress-bar {
+    height: 5px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.8s ease;
+    background: var(--blue);
+  }
+
+  .progress-fill.yellow { background: var(--yellow); }
+  .progress-fill.green { background: var(--green); }
+  .progress-fill.red { background: var(--red); }
+  .progress-fill.purple { background: var(--purple); }
+
+  /* ── Task Cards ─────────────────────────────────────────── */
+  .task-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    flex-shrink: 0;
+    transition: border-color 0.2s;
+  }
+
+  .task-card.intervention { border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.04); }
+
+  .task-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+
+  .task-id { font-size: 10px; font-family: var(--mono); color: var(--text3); }
+  .task-type-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+
+  .tt-update_demographics { background: rgba(59,130,246,0.15); color: var(--blue2); }
+  .tt-check_claim_status { background: rgba(139,92,246,0.15); color: var(--purple2); }
+  .tt-verify_eligibility { background: rgba(20,184,166,0.15); color: var(--cyan); }
+  .tt-check_prior_auth { background: rgba(249,115,22,0.15); color: var(--orange); }
+
+  .task-subject { font-size: 12px; font-weight: 600; color: var(--text); }
+  .task-meta { font-size: 11px; color: var(--text2); margin: 3px 0; }
+  .task-agent { font-size: 10px; color: var(--text3); margin-bottom: 6px; }
+
+  .task-prio {
+    margin-left: auto;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+
+  .prio-high { background: rgba(239,68,68,0.15); color: var(--red2); }
+  .prio-normal { background: rgba(100,116,139,0.15); color: var(--text3); }
+  .prio-low { background: rgba(100,116,139,0.10); color: var(--text3); }
+
+  /* ── Queue Items ────────────────────────────────────────── */
+  .queue-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .queue-item-info { flex: 1; min-width: 0; }
+  .queue-item-id { font-family: var(--mono); font-size: 10px; color: var(--text3); }
+  .queue-item-name { font-size: 11px; font-weight: 600; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .queue-item-sub { font-size: 10px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ── Intervention Cards ─────────────────────────────────── */
+  .intervention-card {
+    background: rgba(245,158,11,0.06);
+    border: 1px solid rgba(245,158,11,0.35);
+    border-radius: 8px;
+    padding: 12px;
+    flex-shrink: 0;
+  }
+
+  .intervention-card.captcha { border-color: rgba(139,92,246,0.4); background: rgba(139,92,246,0.06); }
+  .intervention-card.review { border-color: rgba(249,115,22,0.4); background: rgba(249,115,22,0.06); }
+  .intervention-card.syserror { border-color: rgba(239,68,68,0.4); background: rgba(239,68,68,0.06); }
+
+  .int-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .int-icon { font-size: 16px; }
+  .int-type { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .int-type.mfa { color: var(--yellow); }
+  .int-type.captcha { color: var(--purple2); }
+  .int-type.review { color: var(--orange); }
+  .int-type.syserror { color: var(--red2); }
+
+  .int-timer {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .int-timer.urgent { color: var(--red); animation: flash 0.5s ease-in-out infinite; }
+  .int-timer.warning { color: var(--yellow); }
+  .int-timer.ok { color: var(--green); }
+
+  .int-agent { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
+  .int-msg { font-size: 11px; color: var(--text3); margin-bottom: 10px; }
+
+  .int-input {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .code-input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 18px;
+    text-align: center;
+    letter-spacing: 6px;
+    padding: 6px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .code-input:focus { border-color: var(--yellow); }
+
+  .btn {
+    padding: 7px 14px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-resolve { background: var(--yellow); color: #1a1a1a; }
+  .btn-resolve:hover { background: var(--yellow2); }
+  .btn-resolve.purple { background: var(--purple); color: #fff; }
+  .btn-resolve.purple:hover { background: var(--purple2); }
+  .btn-resolve.blue { background: var(--blue); color: #fff; }
+  .btn-resolve.blue:hover { background: var(--blue2); }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-danger:hover { opacity: 0.85; }
+  .btn-ghost { background: transparent; border: 1px solid var(--border2); color: var(--text2); }
+  .btn-ghost:hover { background: var(--bg3); }
+
+  /* ── CAPTCHA Widget ─────────────────────────────────────── */
+  .captcha-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+
+  .captcha-cell {
+    aspect-ratio: 1;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    border: 2px solid transparent;
+    transition: all 0.15s;
+    user-select: none;
+    background: var(--bg3);
+  }
+
+  .captcha-cell:hover { border-color: var(--border2); }
+  .captcha-cell.selected { border-color: var(--purple); background: rgba(139,92,246,0.2); }
+
+  .captcha-prompt { font-size: 11px; color: var(--text2); margin-bottom: 6px; }
+
+  /* ── Review Candidates ──────────────────────────────────── */
+  .review-candidate {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 7px 10px;
+    margin-bottom: 5px;
+    cursor: pointer;
+    font-size: 11px;
+    transition: all 0.15s;
+  }
+
+  .review-candidate:hover { border-color: var(--orange); }
+  .review-candidate.selected { border-color: var(--orange); background: rgba(249,115,22,0.1); }
+  .review-candidate-name { font-weight: 600; color: var(--text); }
+  .review-candidate-detail { color: var(--text3); margin-top: 2px; }
+
+  /* ── Failure Table ──────────────────────────────────────── */
+  .failure-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .failure-table th { color: var(--text3); font-weight: 600; text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: 0.5px; font-size: 10px; }
+  .failure-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); color: var(--text2); vertical-align: top; }
+  .failure-table tr:hover td { background: var(--bg3); }
+  .failure-code { font-family: var(--mono); color: var(--red2); font-size: 10px; }
+
+  /* ── Modal Overlay ──────────────────────────────────────── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    padding: 24px;
+    width: 420px;
+    max-width: 90vw;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  }
+
+  .modal-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .modal-sub { font-size: 12px; color: var(--text2); margin-bottom: 20px; }
+  .modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+  .modal-field { margin-bottom: 12px; }
+  .modal-field label { font-size: 11px; color: var(--text3); display: block; margin-bottom: 5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* ── Animations ─────────────────────────────────────────── */
+  @keyframes pulse-blue {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(59,130,246,0.5); }
+    50% { box-shadow: 0 0 0 4px rgba(59,130,246,0); }
+  }
+
+  @keyframes pulse-green {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.5); }
+    50% { box-shadow: 0 0 0 4px rgba(16,185,129,0); }
+  }
+
+  @keyframes pulse-yellow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245,158,11,0.6); }
+    50% { box-shadow: 0 0 0 5px rgba(245,158,11,0); }
+  }
+
+  @keyframes pulse-red {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.6); }
+    50% { box-shadow: 0 0 0 5px rgba(239,68,68,0); }
+  }
+
+  @keyframes pulse-purple {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(139,92,246,0.6); }
+    50% { box-shadow: 0 0 0 5px rgba(139,92,246,0); }
+  }
+
+  @keyframes flash {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .slide-in { animation: slideIn 0.3s ease; }
+
+  /* ── Misc ───────────────────────────────────────────────── */
+  .empty-state { text-align: center; color: var(--text3); padding: 20px; font-size: 12px; }
+  .tag { display: inline-block; font-size: 9px; padding: 1px 5px; border-radius: 3px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .tag-completed { background: rgba(16,185,129,0.15); color: var(--green); }
+  .tag-failed { background: rgba(239,68,68,0.15); color: var(--red2); }
+  .tag-in_progress { background: rgba(59,130,246,0.15); color: var(--blue2); }
+
+  #perf-tab-content .report-row { font-size: 11px; }
+</style>
+</head>
+<body>
+
+<!-- ── Header ─────────────────────────────────────────────── -->
+<div id="header">
+  <div class="logo">
+    <div class="logo-icon">🤖</div>
+    <span>Super Supervisor</span>
+  </div>
+  <div class="twin-badge">
+    <div class="dot"></div>
+    Digital Twin Operational
+  </div>
+  <div class="hstat">
+    <span class="hstat-label">Agents</span>
+    <span class="hstat-val blue" id="h-agents">0/6</span>
+  </div>
+  <div class="hstat">
+    <span class="hstat-label">Queue</span>
+    <span class="hstat-val" id="h-queue">0</span>
+  </div>
+  <div class="hstat">
+    <span class="hstat-label">Completed</span>
+    <span class="hstat-val green" id="h-completed">0</span>
+  </div>
+  <div class="hstat">
+    <span class="hstat-label">Failed</span>
+    <span class="hstat-val red" id="h-failed">0</span>
+  </div>
+  <div class="hstat">
+    <span class="hstat-label">Alerts</span>
+    <span class="hstat-val yellow" id="h-alerts">0</span>
+  </div>
+  <div id="clock">00:00:00</div>
+  <div id="speed-ctrl">
+    <button class="speed-btn active" onclick="setSpeed(1)" id="spd1">1×</button>
+    <button class="speed-btn" onclick="setSpeed(2)" id="spd2">2×</button>
+    <button class="speed-btn" onclick="setSpeed(4)" id="spd4">4×</button>
+  </div>
+</div>
+
+<!-- ── Alert Bar ─────────────────────────────────────────── -->
+<div id="alert-bar">
+  ⚠ <span id="alert-bar-msg"></span>
+</div>
+
+<!-- ── Main Layout ─────────────────────────────────────────── -->
+<div id="main">
+
+  <!-- Left: Agent Roster -->
+  <div class="panel" id="panel-agents">
+    <div class="panel-hdr">
+      Agent Roster
+      <span class="badge" id="badge-agents">6</span>
+    </div>
+    <div class="panel-body" id="agent-list"></div>
+  </div>
+
+  <!-- Center: Active Tasks + Queue -->
+  <div class="panel" id="panel-tasks" style="border-right:none;">
+    <div style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
+      <!-- Active Tasks -->
+      <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;border-bottom:1px solid var(--border);">
+        <div class="panel-hdr">
+          Active Tasks
+          <span class="badge blue" id="badge-active">0</span>
+        </div>
+        <div class="panel-body" id="active-task-list"></div>
+      </div>
+      <!-- Queue -->
+      <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+        <div class="panel-hdr">
+          Task Queue
+          <span class="badge" id="badge-queue">0</span>
+          <button class="speed-btn" style="margin-left:auto;font-size:10px;" onclick="injectTasks()">+ Add Tasks</button>
+        </div>
+        <div class="panel-body" id="queue-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Interventions + Summary -->
+  <div class="panel" id="panel-right" style="border-right:none;">
+    <div style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
+      <!-- Interventions -->
+      <div style="flex:1.2;display:flex;flex-direction:column;overflow:hidden;border-bottom:1px solid var(--border);">
+        <div class="panel-hdr">
+          ⚠ Interventions
+          <span class="badge red" id="badge-int">0</span>
+        </div>
+        <div class="panel-body" id="intervention-list"></div>
+      </div>
+      <!-- Recent Failures -->
+      <div style="flex:0.8;display:flex;flex-direction:column;overflow:hidden;">
+        <div class="panel-hdr">
+          Recent Failures
+          <span class="badge red" id="badge-fail">0</span>
+        </div>
+        <div class="panel-body" id="failure-list" style="gap:5px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom: Log + Report -->
+  <div id="bottom">
+    <div id="log-panel">
+      <div id="log-tabs">
+        <div class="tab active" onclick="switchTab('log')">Activity Log</div>
+        <div class="tab" onclick="switchTab('perf')">Performance</div>
+        <div class="tab" onclick="switchTab('failures')">Failure Analysis</div>
+      </div>
+      <div class="tab-content active" id="tab-log">
+        <div id="log-stream"></div>
+      </div>
+      <div class="tab-content" id="tab-perf">
+        <div id="perf-tab-content" style="padding:10px;overflow-y:auto;flex:1;"></div>
+      </div>
+      <div class="tab-content" id="tab-failures">
+        <div style="padding:10px;overflow-y:auto;flex:1;" id="failure-tab-content"></div>
+      </div>
+    </div>
+
+    <div id="report-panel">
+      <div class="panel-hdr">Summary Report</div>
+      <div id="report-body"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── MFA Modal ─────────────────────────────────────────── -->
+<div class="modal-overlay" id="mfa-modal">
+  <div class="modal">
+    <div class="modal-title">🔐 MFA Required <span id="mfa-timer-badge" class="int-timer ok" style="font-size:14px;"></span></div>
+    <div class="modal-sub" id="mfa-sub"></div>
+    <div class="modal-field">
+      <label>Verification Code (sent to device)</label>
+      <div class="int-input">
+        <input class="code-input" id="mfa-code" maxlength="6" placeholder="000000">
+      </div>
+      <div style="font-size:11px;color:var(--text3);">Demo: enter any 6 digits or use pre-filled code <strong style="color:var(--yellow);">847291</strong></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeMfaModal()">Can't Access</button>
+      <button class="btn btn-resolve" onclick="submitMfa()">Submit Code</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── CAPTCHA Modal ──────────────────────────────────────── -->
+<div class="modal-overlay" id="captcha-modal">
+  <div class="modal">
+    <div class="modal-title">🤖 CAPTCHA Challenge <span id="captcha-timer-badge" class="int-timer ok" style="font-size:14px;"></span></div>
+    <div class="modal-sub" id="captcha-sub"></div>
+    <div class="modal-field">
+      <div class="captcha-prompt" id="captcha-prompt"></div>
+      <div class="captcha-grid" id="captcha-grid"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeCaptchaModal()">Skip (Fail Task)</button>
+      <button class="btn btn-resolve purple" onclick="submitCaptcha()">Verify</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Human Review Modal ────────────────────────────────── -->
+<div class="modal-overlay" id="review-modal">
+  <div class="modal">
+    <div class="modal-title">👤 Ambiguous Patient Match</div>
+    <div class="modal-sub" id="review-sub"></div>
+    <div class="modal-field">
+      <label>Select the correct patient record</label>
+      <div id="review-candidates"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeReviewModal()">Defer to Manual Queue</button>
+      <button class="btn btn-resolve blue" onclick="submitReview()">Confirm Selection</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── System Error Modal ────────────────────────────────── -->
+<div class="modal-overlay" id="error-modal">
+  <div class="modal">
+    <div class="modal-title" style="color:var(--red2);">⚠ System Error</div>
+    <div class="modal-sub" id="error-sub"></div>
+    <div class="modal-field">
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:10px;font-family:var(--mono);font-size:11px;color:var(--red2);" id="error-detail"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger" onclick="abandonTask()">Abandon Task</button>
+      <button class="btn btn-resolve blue" onclick="retryTask()">Retry Task</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// EMBEDDED DATA (loaded from JSON files at startup, or used directly)
+// ============================================================
+
+const AGENT_DEFS = [
+  { id: "EPIC-01",  name: "Demographics Bot Alpha", system: "EPIC EMR",                capabilities: ["update_demographics","verify_demographics"], color: "#3b82f6", mfaEnabled: true },
+  { id: "EPIC-02",  name: "Demographics Bot Beta",  system: "EPIC EMR",                capabilities: ["update_demographics","verify_demographics"], color: "#6366f1", mfaEnabled: true },
+  { id: "AETNA-01", name: "Aetna Claim Bot",        system: "Aetna Provider Portal",   capabilities: ["check_claim_status","request_claim_detail"], color: "#8b5cf6", mfaEnabled: true },
+  { id: "UHC-01",   name: "UHC Claim Bot",          system: "UnitedHealthcare Portal", capabilities: ["check_claim_status","check_prior_auth"],    color: "#ec4899", mfaEnabled: true },
+  { id: "BCBS-01",  name: "BCBS Claim Bot",         system: "BlueCross BlueShield",    capabilities: ["check_claim_status","verify_eligibility"],  color: "#14b8a6", mfaEnabled: false },
+  { id: "ELIG-01",  name: "Eligibility Bot",        system: "Multi-Payor Gateway",     capabilities: ["verify_eligibility","check_prior_auth"],    color: "#f59e0b", mfaEnabled: false }
+];
+
+const TASK_TYPES = {
+  update_demographics:  { label: "Update Demographics",    cap: "update_demographics",  sla: 5,  steps: [
+    { label: "Authenticating to EPIC",     end: 18,  mfaRisk: 0.28 },
+    { label: "Searching patient record",   end: 36,  captchaRisk: 0.12 },
+    { label: "Verifying patient identity", end: 54,  reviewRisk: 0.09 },
+    { label: "Updating fields",            end: 78,  errorRisk: 0.05 },
+    { label: "Confirming and saving",      end: 95  },
+    { label: "Logging session activity",   end: 100 }
+  ]},
+  check_claim_status:   { label: "Check Claim Status",     cap: "check_claim_status",   sla: 4,  steps: [
+    { label: "Authenticating to portal",   end: 20,  mfaRisk: 0.38 },
+    { label: "Navigating to Claims",       end: 38,  captchaRisk: 0.15 },
+    { label: "Searching by claim number",  end: 60,  errorRisk: 0.07 },
+    { label: "Retrieving status details",  end: 82  },
+    { label: "Recording result",           end: 100 }
+  ]},
+  verify_eligibility:   { label: "Verify Eligibility",     cap: "verify_eligibility",   sla: 3,  steps: [
+    { label: "Authenticating to gateway",  end: 22,  mfaRisk: 0.10 },
+    { label: "Submitting request",         end: 55,  errorRisk: 0.06 },
+    { label: "Parsing coverage response",  end: 80  },
+    { label: "Recording result",           end: 100 }
+  ]},
+  check_prior_auth:     { label: "Check Prior Auth",       cap: "check_prior_auth",     sla: 5,  steps: [
+    { label: "Authenticating to portal",   end: 20,  mfaRisk: 0.22 },
+    { label: "Searching auth record",      end: 42,  captchaRisk: 0.13 },
+    { label: "Retrieving auth details",    end: 68  },
+    { label: "Checking approved units",    end: 85  },
+    { label: "Recording auth status",      end: 100 }
+  ]}
+};
+
+const SYNTHETIC_SUBJECTS = {
+  update_demographics: [
+    ["Smith, John D.","MRN 4829103"],["Nguyen, Linh T.","MRN 5510293"],["Williams, Patricia A.","MRN 6103847"],
+    ["Garcia, Roberto M.","MRN 4400119"],["Thompson, Dorothy L.","MRN 5004821"],["Patel, Anita K.","MRN 6699034"],
+    ["Jackson, Marcus T.","MRN 3380021"],["Chen, Wei","MRN 7821004"],["Brown, Sandra K.","MRN 2210948"],
+    ["Rodriguez, Maria E.","MRN 8830021"],["Wilson, Angela R.","MRN 5551209"],["Davis, Michelle L.","MRN 3310921"]
+  ],
+  check_claim_status: [
+    ["CLM-88741","Aetna | $1,240"],["CLM-92310","UHC | $3,850"],["CLM-71004","Aetna | $620"],
+    ["CLM-60033","BCBS | $12,400"],["CLM-84009","Aetna | $2,100"],["CLM-90441","Aetna | $510"],
+    ["CLM-79003","UHC | $7,800"],["CLM-55022","BCBS | $1,960"],["CLM-44180","UHC | $440"],
+    ["CLM-38801","Aetna | $3,200"],["CLM-29940","BCBS | $880"],["CLM-19002","UHC | $5,500"]
+  ],
+  verify_eligibility: [
+    ["Kowalski, Anna B.","BCBS Member B8821004"],["Chen, Wei","UHC Member 7821004"],
+    ["Hernandez, Carlos J.","Aetna Member 4490033"],["Taylor, James R.","BCBS Member 6610284"],
+    ["Lee, David S.","BCBS Member 4490032"],["Martinez, Rosa M.","UHC Member 9920188"]
+  ],
+  check_prior_auth: [
+    ["AUTH-44210","PT — 20 visits (UHC)"],["AUTH-55182","MRI Brain (UHC)"],["AUTH-61900","Colonoscopy (Aetna)"],
+    ["AUTH-72003","Cardiac Cath (BCBS)"],["AUTH-83110","Spine Surgery (UHC)"],["AUTH-91200","Infusion Therapy (Aetna)"]
+  ]
+};
+
+const CAPTCHA_CHALLENGES = [
+  { prompt: "Select all images that show a TRAFFIC LIGHT", emojis: ["🚦","🌲","🚦","🏠","🚗","🚦","🌸","🚦","🏢","🌊","🚦","🦁","🌙","🚦","🎵","🌺"], targets: [0,2,5,7,10,13] },
+  { prompt: "Select all images that show a BUS",           emojis: ["🚌","🌲","🐱","🚌","🏠","🚌","🌸","🐶","🚌","🌊","🎵","🚌","🌙","🦊","🎵","🌺"], targets: [0,3,5,8,11] },
+  { prompt: "Select all images that show a FIRE HYDRANT",  emojis: ["🌲","🚒","🐱","🚒","🏠","🌸","🐶","🚒","🌊","🎵","🚒","🌙","🦊","🚒","🎵","🌺"], targets: [1,3,7,10,13] }
+];
+
+const FAILURE_REASONS = {
+  mfa_timeout:              "Supervisor did not enter MFA code within 90s",
+  captcha_timeout:          "CAPTCHA not solved within 120s",
+  patient_not_found:        "No matching patient record found in system",
+  duplicate_match_unresolved: "Multiple patient matches; no supervisor selection",
+  portal_error:             "Target system returned HTTP error (503/504)",
+  session_timeout:          "Agent session expired mid-task",
+  permission_denied:        "Agent credentials lack required portal access",
+  member_not_found:         "Member ID not found in payor system"
+};
+
+// ============================================================
+// STATE
+// ============================================================
+
+let taskSeq = 1001;
+let intSeq = 1;
+let speedMult = 1;
+let tickInterval = null;
+
+const state = {
+  agents: [],
+  taskQueue: [],
+  activeTasks: [],
+  completedTasks: [],
+  failedTasks: [],
+  interventions: [],
+  log: [],
+  ticks: 0,
+  startTime: Date.now(),
+  selectedAgent: null,
+  activeTab: 'log',
+  pendingMfa: null,
+  pendingCaptcha: null,
+  pendingReview: null,
+  pendingError: null,
+  captchaChallenge: null,
+  captchaSelected: new Set(),
+  reviewSelected: null
+};
+
+// ============================================================
+// INITIALIZATION
+// ============================================================
+
+function init() {
+  // Build agents
+  state.agents = AGENT_DEFS.map(d => ({
+    ...d,
+    status: 'idle',
+    currentTaskId: null,
+    tasksCompleted: 0,
+    tasksFailed: 0,
+    totalWorkTimeSec: 0,
+    interventionCount: 0
+  }));
+
+  // Pre-seed queue
+  const types = Object.keys(TASK_TYPES);
+  for (let i = 0; i < 20; i++) {
+    const type = types[i % types.length];
+    state.taskQueue.push(makeTask(type, i < 5 ? 'high' : i < 12 ? 'normal' : 'low'));
+  }
+
+  // Pre-seed completed + failed
+  seedHistoricalData();
+
+  // Log startup
+  addLog('SYSTEM', 'Digital Twin initialized — 6 agents online, 20 tasks queued', 'info');
+  addLog('SYSTEM', 'Monitoring EPIC EMR, Aetna Portal, UHC Portal, BCBS Portal, Eligibility Gateway', 'info');
+
+  // Assign initial tasks
+  assignTasks();
+
+  // Start simulation
+  startTick();
+  updateClock();
+  render();
+}
+
+function seedHistoricalData() {
+  const historicalCompleted = [
+    { type:"update_demographics", agentId:"EPIC-01",  dur:52, result:"Address updated — Smith, John D." },
+    { type:"check_claim_status",  agentId:"AETNA-01", dur:41, result:"APPROVED — $1,240.00 (CLM-77201)" },
+    { type:"verify_eligibility",  agentId:"ELIG-01",  dur:28, result:"Active — Aetna PPO, Deductible $1,500" },
+    { type:"update_demographics", agentId:"EPIC-02",  dur:61, result:"Phone updated — Lee, David S." },
+    { type:"check_claim_status",  agentId:"UHC-01",   dur:38, result:"PENDING — Under review (CLM-80112)" },
+    { type:"check_prior_auth",    agentId:"UHC-01",   dur:47, result:"APPROVED — 6 visits (AUTH-30041)" },
+    { type:"update_demographics", agentId:"EPIC-01",  dur:55, result:"Address updated — Wilson, Angela R." },
+    { type:"verify_eligibility",  agentId:"BCBS-01",  dur:24, result:"Active — BCBS HMO, Copay $20" },
+    { type:"check_claim_status",  agentId:"AETNA-01", dur:43, result:"DENIED — Not medically necessary (CLM-84009)" },
+    { type:"update_demographics", agentId:"EPIC-02",  dur:58, result:"Email updated — Davis, Michelle L." },
+    { type:"check_prior_auth",    agentId:"ELIG-01",  dur:51, result:"APPROVED — 12 sessions (AUTH-33812)" },
+    { type:"verify_eligibility",  agentId:"ELIG-01",  dur:31, result:"Inactive — Coverage termed 2025-12-31" }
+  ];
+
+  historicalCompleted.forEach((h, i) => {
+    const t = makeTask(h.type, 'normal');
+    t.status = 'completed';
+    t.agentId = h.agentId;
+    t.durationSec = h.dur;
+    t.result = h.result;
+    t.completedAt = new Date(Date.now() - (1200 - i * 90) * 1000);
+    state.completedTasks.push(t);
+    const agent = state.agents.find(a => a.id === h.agentId);
+    if (agent) { agent.tasksCompleted++; agent.totalWorkTimeSec += h.dur; }
+    addLog(h.agentId, h.result, 'success', new Date(t.completedAt));
+  });
+
+  const historicalFailed = [
+    { type:"check_claim_status",   agentId:"UHC-01",   reason:"mfa_timeout",              detail:"MFA code not entered within 90s. Requeuing task." },
+    { type:"update_demographics",  agentId:"EPIC-01",   reason:"duplicate_match_unresolved", detail:"4 patients matched 'Martinez, Carlos' DOB 1978-03-14." },
+    { type:"check_claim_status",   agentId:"AETNA-01", reason:"portal_error",             detail:"HTTP 503 — Aetna portal unavailable. Max retries exceeded." },
+    { type:"verify_eligibility",   agentId:"BCBS-01",  reason:"member_not_found",         detail:"Member ID B8821004 not found in BCBS system." }
+  ];
+
+  historicalFailed.forEach((h, i) => {
+    const t = makeTask(h.type, 'normal');
+    t.status = 'failed';
+    t.agentId = h.agentId;
+    t.failureReason = h.reason;
+    t.failureDetail = h.detail;
+    t.completedAt = new Date(Date.now() - (900 - i * 180) * 1000);
+    state.failedTasks.push(t);
+    const agent = state.agents.find(a => a.id === h.agentId);
+    if (agent) { agent.tasksFailed++; }
+    addLog(h.agentId, `FAILED — ${h.detail}`, 'error', new Date(t.completedAt));
+  });
+}
+
+// ============================================================
+// TASK FACTORY
+// ============================================================
+
+function makeTask(type, priority = 'normal') {
+  const def = TASK_TYPES[type];
+  const subs = SYNTHETIC_SUBJECTS[type];
+  const sub = subs[Math.floor(Math.random() * subs.length)];
+  const id = `T-${taskSeq++}`;
+  return {
+    id,
+    type,
+    priority,
+    status: 'queued',
+    agentId: null,
+    subject: sub[0],
+    detail: sub[1],
+    progress: 0,
+    currentStep: '',
+    startedAt: null,
+    completedAt: null,
+    durationSec: 0,
+    result: null,
+    failureReason: null,
+    failureDetail: null,
+    stepCheckpoints: {},   // track which step risks we've already evaluated
+    interventionId: null
+  };
+}
+
+// ============================================================
+// SIMULATION ENGINE
+// ============================================================
+
+function startTick() {
+  if (tickInterval) clearInterval(tickInterval);
+  tickInterval = setInterval(tick, 1000 / speedMult);
+}
+
+function setSpeed(s) {
+  speedMult = s;
+  document.querySelectorAll('.speed-btn[onclick^="setSpeed"]').forEach(b => b.classList.remove('active'));
+  document.getElementById(`spd${s}`).classList.add('active');
+  startTick();
+}
+
+function tick() {
+  state.ticks++;
+
+  // Advance active tasks
+  processActiveTasks();
+
+  // Assign queued tasks to idle agents every 3 real seconds
+  if (state.ticks % Math.max(1, Math.round(3 * speedMult)) === 0) {
+    assignTasks();
+  }
+
+  // Generate new tasks periodically
+  if (state.ticks % Math.max(1, Math.round(40 * speedMult)) === 0) {
+    injectTasks(3);
+    addLog('SYSTEM', `Digital Twin: ${3} new tasks received from work queue`, 'info');
+  }
+
+  // Update intervention timers
+  tickInterventions();
+
+  render();
+}
+
+function processActiveTasks() {
+  for (const task of state.activeTasks) {
+    if (task.status !== 'in_progress') continue;
+
+    // Progress speed based on task type (base 2-5% per second)
+    const delta = (Math.random() * 3 + 2) * speedMult;
+    task.progress = Math.min(100, task.progress + delta);
+    task.durationSec += 1;
+
+    // Current step label
+    const steps = TASK_TYPES[task.type].steps;
+    for (const step of steps) {
+      if (task.progress <= step.end) { task.currentStep = step.label; break; }
+    }
+
+    // Check for intervention triggers at step boundaries
+    checkInterventionTriggers(task);
+
+    // Complete the task
+    if (task.progress >= 100) {
+      finishTask(task);
+    }
+  }
+}
+
+function checkInterventionTriggers(task) {
+  const steps = TASK_TYPES[task.type].steps;
+  for (const step of steps) {
+    const key = `step_${step.end}`;
+    if (task.stepCheckpoints[key]) continue;
+    if (task.progress < step.end - 2) continue;
+
+    task.stepCheckpoints[key] = true;
+
+    // Only trigger one intervention per task (keep demo clean)
+    if (task.interventionId) continue;
+
+    if (step.mfaRisk && Math.random() < step.mfaRisk) {
+      triggerMfa(task);
+      return;
+    }
+    if (step.captchaRisk && Math.random() < step.captchaRisk) {
+      triggerCaptcha(task);
+      return;
+    }
+    if (step.reviewRisk && Math.random() < step.reviewRisk) {
+      triggerReview(task);
+      return;
+    }
+    if (step.errorRisk && Math.random() < step.errorRisk) {
+      triggerSystemError(task);
+      return;
+    }
+  }
+}
+
+function finishTask(task) {
+  const agent = state.agents.find(a => a.id === task.agentId);
+  const successChance = 0.93;
+
+  if (Math.random() < successChance) {
+    task.status = 'completed';
+    task.completedAt = new Date();
+    task.result = generateResult(task);
+    state.completedTasks.push(task);
+    if (agent) { agent.tasksCompleted++; agent.totalWorkTimeSec += task.durationSec; }
+    addLog(task.agentId, `Completed — ${task.result}`, 'success');
+  } else {
+    const reasons = ['portal_error','session_timeout','permission_denied'];
+    task.status = 'failed';
+    task.completedAt = new Date();
+    task.failureReason = reasons[Math.floor(Math.random() * reasons.length)];
+    task.failureDetail = FAILURE_REASONS[task.failureReason];
+    state.failedTasks.push(task);
+    if (agent) { agent.tasksFailed++; }
+    addLog(task.agentId, `FAILED — ${task.failureDetail}`, 'error');
+  }
+
+  state.activeTasks = state.activeTasks.filter(t => t.id !== task.id);
+  if (agent) { agent.status = 'idle'; agent.currentTaskId = null; }
+}
+
+function generateResult(task) {
+  switch (task.type) {
+    case 'update_demographics': return `Demographics updated — ${task.subject}`;
+    case 'check_claim_status': {
+      const statuses = ['APPROVED','PENDING — Under review','DENIED — Missing documentation','PAID — $' + (Math.random()*5000+200).toFixed(2)];
+      return `${statuses[Math.floor(Math.random()*statuses.length)]} (${task.subject})`;
+    }
+    case 'verify_eligibility': {
+      const plans = ['Active — Aetna PPO','Active — UHC Choice Plus','Active — BCBS HMO','Inactive — Coverage lapsed'];
+      return `${plans[Math.floor(Math.random()*plans.length)]} (${task.subject})`;
+    }
+    case 'check_prior_auth': {
+      const auths = ['APPROVED — requested units granted','APPROVED — partial (8 of 20 visits)','PENDING — under clinical review','DENIED — not medically necessary'];
+      return `${auths[Math.floor(Math.random()*auths.length)]} (${task.subject})`;
+    }
+  }
+}
+
+function assignTasks() {
+  const idleAgents = state.agents.filter(a => a.status === 'idle');
+  for (const agent of idleAgents) {
+    // Find matching task
+    const idx = state.taskQueue.findIndex(t =>
+      agent.capabilities.some(cap => TASK_TYPES[t.type]?.cap === cap)
+    );
+    if (idx < 0) continue;
+    const task = state.taskQueue.splice(idx, 1)[0];
+    task.status = 'in_progress';
+    task.agentId = agent.id;
+    task.startedAt = new Date();
+    task.progress = 0;
+    agent.status = 'working';
+    agent.currentTaskId = task.id;
+    state.activeTasks.push(task);
+    addLog(agent.id, `Assigned ${task.id} — ${task.subject}`, 'info');
+  }
+}
+
+function injectTasks(count = 5) {
+  const types = Object.keys(TASK_TYPES);
+  for (let i = 0; i < count; i++) {
+    const type = types[Math.floor(Math.random() * types.length)];
+    const prios = ['high','normal','normal','normal','low'];
+    state.taskQueue.push(makeTask(type, prios[Math.floor(Math.random() * prios.length)]));
+  }
+  render();
+}
+
+// ============================================================
+// INTERVENTIONS
+// ============================================================
+
+function triggerMfa(task) {
+  const agent = state.agents.find(a => a.id === task.agentId);
+  if (!agent) return;
+
+  task.status = 'awaiting_mfa';
+  agent.status = 'awaiting_mfa';
+  agent.interventionCount++;
+
+  const intv = {
+    id: `INT-${intSeq++}`,
+    type: 'mfa',
+    taskId: task.id,
+    agentId: task.agentId,
+    system: agent.system,
+    message: `6-digit code sent to ***-***-4823`,
+    createdAt: Date.now(),
+    timeoutMs: 90000,
+    resolved: false
+  };
+
+  task.interventionId = intv.id;
+  state.interventions.push(intv);
+  addLog(task.agentId, `MFA required — ${agent.system}. Awaiting supervisor.`, 'warn');
+  showAlertBar(`Agent ${task.agentId} needs MFA code for ${agent.system}`);
+}
+
+function triggerCaptcha(task) {
+  const agent = state.agents.find(a => a.id === task.agentId);
+  if (!agent) return;
+
+  task.status = 'awaiting_captcha';
+  agent.status = 'awaiting_captcha';
+  agent.interventionCount++;
+
+  const intv = {
+    id: `INT-${intSeq++}`,
+    type: 'captcha',
+    taskId: task.id,
+    agentId: task.agentId,
+    system: agent.system,
+    message: `Bot detection challenge encountered`,
+    createdAt: Date.now(),
+    timeoutMs: 120000,
+    resolved: false
+  };
+
+  task.interventionId = intv.id;
+  state.interventions.push(intv);
+  addLog(task.agentId, `CAPTCHA encountered — ${agent.system}. Awaiting supervisor.`, 'warn');
+  showAlertBar(`Agent ${task.agentId} needs CAPTCHA solved on ${agent.system}`);
+}
+
+function triggerReview(task) {
+  const agent = state.agents.find(a => a.id === task.agentId);
+  if (!agent) return;
+
+  task.status = 'awaiting_review';
+  agent.status = 'awaiting_review';
+  agent.interventionCount++;
+
+  const intv = {
+    id: `INT-${intSeq++}`,
+    type: 'review',
+    taskId: task.id,
+    agentId: task.agentId,
+    system: agent.system,
+    message: `Multiple patient records match — supervisor selection required`,
+    createdAt: Date.now(),
+    timeoutMs: 600000,
+    resolved: false,
+    candidates: [
+      { mrn: Math.floor(Math.random()*9000000+1000000).toString(), name: task.subject, dob: '1978-03-14', address: '7 Ridgeway Dr, Aurora IL 60505' },
+      { mrn: Math.floor(Math.random()*9000000+1000000).toString(), name: task.subject.replace(',', ' Jr.,'), dob: '1978-03-14', address: '1100 Main St, Joliet IL 60432' },
+      { mrn: Math.floor(Math.random()*9000000+1000000).toString(), name: task.subject, dob: '1978-03-14', address: '55 Park Ave, Naperville IL 60540' }
+    ]
+  };
+
+  task.interventionId = intv.id;
+  state.interventions.push(intv);
+  addLog(task.agentId, `Ambiguous patient match — ${task.subject}. Supervisor review required.`, 'warn');
+}
+
+function triggerSystemError(task) {
+  const agent = state.agents.find(a => a.id === task.agentId);
+  if (!agent) return;
+
+  task.status = 'awaiting_error';
+  agent.status = 'error';
+  agent.interventionCount++;
+
+  const errors = [
+    'HTTP 503 — Service unavailable',
+    'Session timed out unexpectedly',
+    'Permission denied: insufficient portal access',
+    'Unexpected page layout — portal may have updated'
+  ];
+
+  const intv = {
+    id: `INT-${intSeq++}`,
+    type: 'syserror',
+    taskId: task.id,
+    agentId: task.agentId,
+    system: agent.system,
+    message: `Unrecoverable system error`,
+    errorDetail: errors[Math.floor(Math.random()*errors.length)],
+    createdAt: Date.now(),
+    timeoutMs: null,
+    resolved: false
+  };
+
+  task.interventionId = intv.id;
+  state.interventions.push(intv);
+  addLog(task.agentId, `SYSTEM ERROR — ${intv.errorDetail}`, 'error');
+  showAlertBar(`Agent ${task.agentId} encountered a system error on ${agent.system}`);
+}
+
+function tickInterventions() {
+  const now = Date.now();
+  for (const intv of state.interventions) {
+    if (intv.resolved || !intv.timeoutMs) continue;
+    const elapsed = now - intv.createdAt;
+    if (elapsed >= intv.timeoutMs) {
+      // Timeout — fail the task
+      timeoutIntervention(intv);
+    }
+  }
+}
+
+function timeoutIntervention(intv) {
+  intv.resolved = true;
+  const task = [...state.activeTasks].find(t => t.id === intv.taskId);
+  if (!task) return;
+
+  const reasonMap = { mfa:'mfa_timeout', captcha:'captcha_timeout', review:'duplicate_match_unresolved' };
+  task.status = 'failed';
+  task.failureReason = reasonMap[intv.type] || 'portal_error';
+  task.failureDetail = FAILURE_REASONS[task.failureReason];
+  task.completedAt = new Date();
+
+  state.failedTasks.push(task);
+  state.activeTasks = state.activeTasks.filter(t => t.id !== task.id);
+  state.interventions = state.interventions.filter(i => i.id !== intv.id);
+
+  const agent = state.agents.find(a => a.id === task.agentId);
+  if (agent) { agent.status = 'idle'; agent.currentTaskId = null; agent.tasksFailed++; }
+  addLog(task.agentId, `FAILED — Intervention timed out: ${task.failureDetail}`, 'error');
+}
+
+function resolveIntervention(intvId) {
+  const intv = state.interventions.find(i => i.id === intvId);
+  if (!intv) return;
+  intv.resolved = true;
+  state.interventions = state.interventions.filter(i => i.id !== intvId);
+
+  const task = state.activeTasks.find(t => t.id === intv.taskId);
+  const agent = state.agents.find(a => a.id === intv.agentId);
+
+  if (task && agent) {
+    task.status = 'in_progress';
+    task.interventionId = null;
+    task.stepCheckpoints = Object.fromEntries(
+      Object.entries(task.stepCheckpoints).map(([k,v]) => [k, true]) // mark all passed checkpoints
+    );
+    agent.status = 'working';
+    addLog(intv.agentId, `Intervention resolved — resuming task ${task.id}`, 'success');
+  }
+
+  if (state.interventions.length === 0) hideAlertBar();
+}
+
+// ============================================================
+// MODAL: MFA
+// ============================================================
+
+function openMfaModal(intv) {
+  state.pendingMfa = intv;
+  const agent = state.agents.find(a => a.id === intv.agentId);
+  document.getElementById('mfa-sub').textContent =
+    `Agent: ${intv.agentId} (${agent?.name})  |  System: ${intv.system}  |  Task: ${intv.taskId}`;
+  document.getElementById('mfa-code').value = '847291';
+  document.getElementById('mfa-modal').classList.add('open');
+
+  const updateTimer = () => {
+    if (!document.getElementById('mfa-modal').classList.contains('open')) return;
+    const elapsed = Date.now() - intv.createdAt;
+    const rem = Math.max(0, Math.round((intv.timeoutMs - elapsed) / 1000));
+    const el = document.getElementById('mfa-timer-badge');
+    el.textContent = `${rem}s`;
+    el.className = 'int-timer ' + (rem < 15 ? 'urgent' : rem < 30 ? 'warning' : 'ok');
+    if (rem > 0) setTimeout(updateTimer, 500);
+  };
+  updateTimer();
+}
+
+function closeMfaModal() {
+  document.getElementById('mfa-modal').classList.remove('open');
+  // Fail the task if dismissed without submitting
+  if (state.pendingMfa) {
+    const intv = state.pendingMfa;
+    state.pendingMfa = null;
+    addLog(intv.agentId, `MFA dismissed — marking task for manual handling`, 'warn');
+  }
+}
+
+function submitMfa() {
+  const code = document.getElementById('mfa-code').value.trim();
+  if (code.length !== 6) { alert('Please enter a 6-digit code.'); return; }
+  document.getElementById('mfa-modal').classList.remove('open');
+  if (state.pendingMfa) {
+    resolveIntervention(state.pendingMfa.id);
+    state.pendingMfa = null;
+  }
+  render();
+}
+
+// ============================================================
+// MODAL: CAPTCHA
+// ============================================================
+
+function openCaptchaModal(intv) {
+  state.pendingCaptcha = intv;
+  state.captchaSelected = new Set();
+  state.captchaChallenge = CAPTCHA_CHALLENGES[Math.floor(Math.random() * CAPTCHA_CHALLENGES.length)];
+  const agent = state.agents.find(a => a.id === intv.agentId);
+
+  document.getElementById('captcha-sub').textContent =
+    `Agent: ${intv.agentId} (${agent?.name})  |  System: ${intv.system}`;
+  document.getElementById('captcha-prompt').textContent = state.captchaChallenge.prompt;
+
+  const grid = document.getElementById('captcha-grid');
+  grid.innerHTML = '';
+  state.captchaChallenge.emojis.forEach((emoji, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'captcha-cell';
+    cell.textContent = emoji;
+    cell.onclick = () => {
+      if (state.captchaSelected.has(i)) {
+        state.captchaSelected.delete(i);
+        cell.classList.remove('selected');
+      } else {
+        state.captchaSelected.add(i);
+        cell.classList.add('selected');
+      }
+    };
+    grid.appendChild(cell);
+  });
+
+  document.getElementById('captcha-modal').classList.add('open');
+
+  const updateTimer = () => {
+    if (!document.getElementById('captcha-modal').classList.contains('open')) return;
+    const elapsed = Date.now() - intv.createdAt;
+    const rem = Math.max(0, Math.round((intv.timeoutMs - elapsed) / 1000));
+    const el = document.getElementById('captcha-timer-badge');
+    el.textContent = `${rem}s`;
+    el.className = 'int-timer ' + (rem < 20 ? 'urgent' : rem < 40 ? 'warning' : 'ok');
+    if (rem > 0) setTimeout(updateTimer, 500);
+  };
+  updateTimer();
+}
+
+function closeCaptchaModal() {
+  document.getElementById('captcha-modal').classList.remove('open');
+  if (state.pendingCaptcha) {
+    const intv = state.pendingCaptcha;
+    state.pendingCaptcha = null;
+    // Fail task on skip
+    timeoutIntervention({ ...intv, timeoutMs: 0 });
+    render();
+  }
+}
+
+function submitCaptcha() {
+  document.getElementById('captcha-modal').classList.remove('open');
+  if (state.pendingCaptcha) {
+    resolveIntervention(state.pendingCaptcha.id);
+    state.pendingCaptcha = null;
+  }
+  render();
+}
+
+// ============================================================
+// MODAL: HUMAN REVIEW
+// ============================================================
+
+function openReviewModal(intv) {
+  state.pendingReview = intv;
+  state.reviewSelected = null;
+  const agent = state.agents.find(a => a.id === intv.agentId);
+  document.getElementById('review-sub').textContent =
+    `Agent ${intv.agentId} found ${intv.candidates.length} matching records. Select the correct patient.`;
+
+  const container = document.getElementById('review-candidates');
+  container.innerHTML = '';
+  intv.candidates.forEach((c, i) => {
+    const div = document.createElement('div');
+    div.className = 'review-candidate';
+    div.innerHTML = `
+      <div class="review-candidate-name">${c.name}  <span style="font-family:var(--mono);font-size:10px;color:var(--text3)">MRN: ${c.mrn}</span></div>
+      <div class="review-candidate-detail">DOB: ${c.dob} &nbsp;|&nbsp; ${c.address}</div>
+    `;
+    div.onclick = () => {
+      container.querySelectorAll('.review-candidate').forEach(el => el.classList.remove('selected'));
+      div.classList.add('selected');
+      state.reviewSelected = i;
+    };
+    container.appendChild(div);
+  });
+
+  document.getElementById('review-modal').classList.add('open');
+}
+
+function closeReviewModal() {
+  document.getElementById('review-modal').classList.remove('open');
+  if (state.pendingReview) {
+    const intv = state.pendingReview;
+    state.pendingReview = null;
+    addLog(intv.agentId, `Review deferred — task moved to manual queue`, 'warn');
+    // Fail task
+    timeoutIntervention({ ...intv, timeoutMs: 0 });
+    render();
+  }
+}
+
+function submitReview() {
+  if (state.reviewSelected === null) { alert('Please select a patient record.'); return; }
+  document.getElementById('review-modal').classList.remove('open');
+  if (state.pendingReview) {
+    const intv = state.pendingReview;
+    const cand = intv.candidates[state.reviewSelected];
+    addLog(intv.agentId, `Patient confirmed: ${cand.name} MRN ${cand.mrn}`, 'success');
+    resolveIntervention(intv.id);
+    state.pendingReview = null;
+  }
+  render();
+}
+
+// ============================================================
+// MODAL: SYSTEM ERROR
+// ============================================================
+
+function openErrorModal(intv) {
+  state.pendingError = intv;
+  const agent = state.agents.find(a => a.id === intv.agentId);
+  document.getElementById('error-sub').textContent =
+    `Agent: ${intv.agentId} (${agent?.name})  |  System: ${intv.system}  |  Task: ${intv.taskId}`;
+  document.getElementById('error-detail').textContent = intv.errorDetail;
+  document.getElementById('error-modal').classList.add('open');
+}
+
+function retryTask() {
+  document.getElementById('error-modal').classList.remove('open');
+  if (state.pendingError) {
+    const intv = state.pendingError;
+    addLog(intv.agentId, `Retrying task ${intv.taskId} after system error`, 'info');
+    resolveIntervention(intv.id);
+    // Reset progress a bit
+    const task = state.activeTasks.find(t => t.id === intv.taskId);
+    if (task) { task.progress = Math.max(0, task.progress - 20); }
+    state.pendingError = null;
+  }
+  render();
+}
+
+function abandonTask() {
+  document.getElementById('error-modal').classList.remove('open');
+  if (state.pendingError) {
+    const intv = state.pendingError;
+    const task = state.activeTasks.find(t => t.id === intv.taskId);
+    if (task) {
+      task.status = 'failed';
+      task.failureReason = 'portal_error';
+      task.failureDetail = intv.errorDetail;
+      task.completedAt = new Date();
+      state.failedTasks.push(task);
+      state.activeTasks = state.activeTasks.filter(t => t.id !== task.id);
+    }
+    const agent = state.agents.find(a => a.id === intv.agentId);
+    if (agent) { agent.status = 'idle'; agent.currentTaskId = null; agent.tasksFailed++; }
+    state.interventions = state.interventions.filter(i => i.id !== intv.id);
+    addLog(intv.agentId, `Task ${intv.taskId} abandoned after system error`, 'error');
+    state.pendingError = null;
+  }
+  render();
+}
+
+// ============================================================
+// LOGGING
+// ============================================================
+
+function addLog(agent, msg, level = 'info', timestamp) {
+  state.log.unshift({ agent, msg, level, time: timestamp || new Date() });
+  if (state.log.length > 200) state.log.pop();
+}
+
+function formatTime(d) {
+  return d.toTimeString().slice(0, 8);
+}
+
+// ============================================================
+// ALERT BAR
+// ============================================================
+
+function showAlertBar(msg) {
+  document.getElementById('alert-bar').classList.add('visible');
+  document.getElementById('alert-bar-msg').textContent = msg;
+}
+
+function hideAlertBar() {
+  document.getElementById('alert-bar').classList.remove('visible');
+}
+
+// ============================================================
+// RENDERING
+// ============================================================
+
+function render() {
+  renderHeader();
+  renderAgentRoster();
+  renderActiveTasks();
+  renderQueue();
+  renderInterventions();
+  renderFailures();
+  renderReport();
+  renderLog();
+  renderPerfTab();
+  renderFailureTab();
+}
+
+function renderHeader() {
+  const activeAgents = state.agents.filter(a => a.status !== 'idle').length;
+  document.getElementById('h-agents').textContent = `${activeAgents}/6`;
+  document.getElementById('h-queue').textContent = state.taskQueue.length;
+  document.getElementById('h-completed').textContent = state.completedTasks.length;
+  document.getElementById('h-failed').textContent = state.failedTasks.length;
+  document.getElementById('h-alerts').textContent = state.interventions.length;
+  document.getElementById('badge-agents').textContent = activeAgents;
+  document.getElementById('badge-active').textContent = state.activeTasks.length;
+  document.getElementById('badge-queue').textContent = state.taskQueue.length;
+  document.getElementById('badge-int').textContent = state.interventions.length;
+  document.getElementById('badge-fail').textContent = state.failedTasks.slice(-10).length;
+}
+
+function renderAgentRoster() {
+  const el = document.getElementById('agent-list');
+  el.innerHTML = '';
+  for (const agent of state.agents) {
+    const task = state.activeTasks.find(t => t.id === agent.currentTaskId);
+    const progPct = task ? task.progress.toFixed(0) : 0;
+    const progColor = agent.status === 'awaiting_mfa' || agent.status === 'awaiting_captcha' ? 'yellow'
+                    : agent.status === 'awaiting_review' ? 'purple'
+                    : agent.status === 'error' ? 'red' : '';
+    const card = document.createElement('div');
+    card.className = 'agent-card slide-in';
+    card.style.setProperty('--agent-color', agent.color);
+    card.innerHTML = `
+      <div class="agent-header">
+        <div class="agent-dot ${agent.status}"></div>
+        <div>
+          <div class="agent-id">${agent.id}</div>
+          <div class="agent-name">${agent.name}</div>
+        </div>
+        <div class="agent-status-badge sb-${agent.status}">${statusLabel(agent.status)}</div>
+      </div>
+      ${task ? `
+        <div class="agent-task-info">${task.id} — ${task.subject}</div>
+        <div class="agent-step">${task.currentStep || '...'}</div>
+        <div class="progress-bar">
+          <div class="progress-fill ${progColor}" style="width:${progPct}%"></div>
+        </div>
+        <div style="text-align:right;font-size:10px;color:var(--text3);margin-top:3px;">${progPct}%</div>
+      ` : `
+        <div class="agent-step" style="margin-top:4px;">Waiting for task...</div>
+        <div style="font-size:10px;color:var(--text3);margin-top:4px;">✓ ${agent.tasksCompleted} done &nbsp; ✗ ${agent.tasksFailed} failed</div>
+      `}
+    `;
+    el.appendChild(card);
+  }
+}
+
+function renderActiveTasks() {
+  const el = document.getElementById('active-task-list');
+  el.innerHTML = '';
+  if (state.activeTasks.length === 0) {
+    el.innerHTML = '<div class="empty-state">No active tasks</div>';
+    return;
+  }
+  for (const task of state.activeTasks) {
+    const hasIntv = task.status !== 'in_progress';
+    const agent = state.agents.find(a => a.id === task.agentId);
+    const progColor = hasIntv ? 'yellow' : '';
+    const card = document.createElement('div');
+    card.className = `task-card${hasIntv ? ' intervention' : ''}`;
+    card.innerHTML = `
+      <div class="task-header">
+        <span class="task-id">${task.id}</span>
+        <span class="task-type-badge tt-${task.type}">${TASK_TYPES[task.type].label}</span>
+        <span class="task-prio prio-${task.priority}">${task.priority}</span>
+      </div>
+      <div class="task-subject">${task.subject}</div>
+      <div class="task-meta">${task.detail}</div>
+      <div class="task-agent">Agent: <strong style="color:${agent?.color||'var(--text2)'};">${task.agentId}</strong>
+        &nbsp;|&nbsp; ${hasIntv ? `<span style="color:var(--yellow);">⚠ ${statusLabel(task.status)}</span>` : task.currentStep}
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill ${progColor}" style="width:${task.progress.toFixed(0)}%"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:3px;">
+        <span>${task.progress.toFixed(0)}%</span>
+        <span>${elapsedStr(task.startedAt)}</span>
+      </div>
+    `;
+    el.appendChild(card);
+  }
+}
+
+function renderQueue() {
+  const el = document.getElementById('queue-list');
+  el.innerHTML = '';
+  if (state.taskQueue.length === 0) {
+    el.innerHTML = '<div class="empty-state">Queue empty — tasks will be generated automatically</div>';
+    return;
+  }
+  const show = state.taskQueue.slice(0, 10);
+  for (const task of show) {
+    const item = document.createElement('div');
+    item.className = 'queue-item';
+    item.innerHTML = `
+      <span class="task-type-badge tt-${task.type}" style="font-size:9px;padding:2px 5px;">${TASK_TYPES[task.type].label.split(' ').map(w=>w[0]).join('')}</span>
+      <div class="queue-item-info">
+        <div class="queue-item-id">${task.id}</div>
+        <div class="queue-item-name">${task.subject}</div>
+        <div class="queue-item-sub">${task.detail}</div>
+      </div>
+      <div class="task-prio prio-${task.priority}">${task.priority}</div>
+    `;
+    el.appendChild(item);
+  }
+  if (state.taskQueue.length > 10) {
+    const more = document.createElement('div');
+    more.className = 'empty-state';
+    more.textContent = `+ ${state.taskQueue.length - 10} more tasks in queue`;
+    el.appendChild(more);
+  }
+}
+
+function renderInterventions() {
+  const el = document.getElementById('intervention-list');
+  el.innerHTML = '';
+  const active = state.interventions.filter(i => !i.resolved);
+
+  if (active.length === 0) {
+    el.innerHTML = '<div class="empty-state">No pending interventions<br><span style="font-size:10px;">Agents working autonomously</span></div>';
+    return;
+  }
+
+  for (const intv of active) {
+    const elapsed = Date.now() - intv.createdAt;
+    const rem = intv.timeoutMs ? Math.max(0, Math.round((intv.timeoutMs - elapsed) / 1000)) : null;
+    const timerClass = rem !== null ? (rem < 15 ? 'urgent' : rem < 30 ? 'warning' : 'ok') : '';
+    const icons = { mfa:'🔐', captcha:'🖼', review:'👤', syserror:'⚠' };
+    const card = document.createElement('div');
+    card.className = `intervention-card ${intv.type}`;
+    card.innerHTML = `
+      <div class="int-header">
+        <span class="int-icon">${icons[intv.type]}</span>
+        <span class="int-type ${intv.type}">${intvLabel(intv.type)}</span>
+        ${rem !== null ? `<span class="int-timer ${timerClass}">${rem}s</span>` : ''}
+      </div>
+      <div class="int-agent">Agent: <strong>${intv.agentId}</strong> &nbsp;|&nbsp; ${intv.system}</div>
+      <div class="int-msg">${intv.message}</div>
+      <button class="btn btn-resolve ${intv.type === 'captcha' ? 'purple' : intv.type === 'review' ? 'blue' : intv.type === 'syserror' ? '' : ''}"
+        onclick="handleIntervention('${intv.id}')">
+        ${intv.type === 'mfa' ? 'Enter MFA Code' : intv.type === 'captcha' ? 'Solve CAPTCHA' : intv.type === 'review' ? 'Review Records' : 'Handle Error'}
+      </button>
+    `;
+    el.appendChild(card);
+  }
+}
+
+function handleIntervention(id) {
+  const intv = state.interventions.find(i => i.id === id);
+  if (!intv) return;
+  if (intv.type === 'mfa') openMfaModal(intv);
+  else if (intv.type === 'captcha') openCaptchaModal(intv);
+  else if (intv.type === 'review') openReviewModal(intv);
+  else if (intv.type === 'syserror') openErrorModal(intv);
+}
+
+function renderFailures() {
+  const el = document.getElementById('failure-list');
+  el.innerHTML = '';
+  const recent = state.failedTasks.slice(-5).reverse();
+  if (recent.length === 0) {
+    el.innerHTML = '<div class="empty-state">No recent failures</div>';
+    return;
+  }
+  for (const t of recent) {
+    const div = document.createElement('div');
+    div.style.cssText = 'font-size:11px;border-bottom:1px solid var(--border);padding-bottom:5px;';
+    div.innerHTML = `
+      <div style="display:flex;gap:6px;align-items:center;margin-bottom:2px;">
+        <span class="task-id" style="font-size:10px;font-family:var(--mono);color:var(--text3);">${t.id}</span>
+        <span class="failure-code">${t.failureReason}</span>
+        <span style="margin-left:auto;font-size:10px;color:var(--text3);">${t.agentId}</span>
+      </div>
+      <div style="color:var(--text3);font-size:10px;">${t.failureDetail?.slice(0,70)}...</div>
+    `;
+    el.appendChild(div);
+  }
+}
+
+function renderReport() {
+  const total = state.completedTasks.length + state.failedTasks.length;
+  const successRate = total > 0 ? ((state.completedTasks.length / total) * 100).toFixed(1) : '—';
+  const intvCount = state.agents.reduce((s, a) => s + a.interventionCount, 0);
+  const avgDur = state.completedTasks.length > 0
+    ? (state.completedTasks.reduce((s,t) => s + (t.durationSec||0), 0) / state.completedTasks.length).toFixed(0)
+    : '—';
+  const activeAgents = state.agents.filter(a => a.status !== 'idle').length;
+  const utilPct = ((activeAgents / 6) * 100).toFixed(0);
+  const elapsedMin = Math.round((Date.now() - state.startTime) / 60000) || 1;
+  const throughput = (state.completedTasks.length / elapsedMin).toFixed(1);
+
+  document.getElementById('report-body').innerHTML = `
+    <div style="padding:8px 10px;">
+      <div class="report-section">Throughput</div>
+      <div class="report-row"><span class="report-key">Tasks Completed</span><span class="report-val green">${state.completedTasks.length}</span></div>
+      <div class="report-row"><span class="report-key">Tasks Failed</span><span class="report-val red">${state.failedTasks.length}</span></div>
+      <div class="report-row"><span class="report-key">Success Rate</span><span class="report-val ${parseFloat(successRate)>90?'green':parseFloat(successRate)>80?'yellow':'red'}">${successRate}%</span></div>
+      <div class="report-row"><span class="report-key">Tasks/Hour</span><span class="report-val blue">${(parseFloat(throughput)*60).toFixed(0)}</span></div>
+      <div class="report-section">Performance</div>
+      <div class="report-row"><span class="report-key">Avg Task Duration</span><span class="report-val">${avgDur}s</span></div>
+      <div class="report-row"><span class="report-key">Agent Utilization</span><span class="report-val blue">${utilPct}%</span></div>
+      <div class="report-row"><span class="report-key">In Queue</span><span class="report-val">${state.taskQueue.length}</span></div>
+      <div class="report-section">Interventions</div>
+      <div class="report-row"><span class="report-key">Total Interventions</span><span class="report-val yellow">${intvCount}</span></div>
+      <div class="report-row"><span class="report-key">Pending</span><span class="report-val ${state.interventions.length>0?'red':'green'}">${state.interventions.length}</span></div>
+    </div>
+  `;
+}
+
+function renderLog() {
+  if (state.activeTab !== 'log') return;
+  const el = document.getElementById('log-stream');
+  const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 20;
+  el.innerHTML = state.log.map(entry => `
+    <div class="log-entry ${entry.level}">
+      <span class="log-time">${formatTime(entry.time)}</span>
+      <span class="log-agent">${entry.agent}</span>
+      <span class="log-msg">${escHtml(entry.msg)}</span>
+    </div>
+  `).join('');
+  if (atBottom) el.scrollTop = 0; // log is reversed, newest at top
+}
+
+function renderPerfTab() {
+  if (state.activeTab !== 'perf') return;
+  const el = document.getElementById('perf-tab-content');
+  let html = '<table style="width:100%;border-collapse:collapse;font-size:11px;">';
+  html += '<tr style="color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:0.5px;">';
+  html += '<th style="text-align:left;padding:5px 6px;border-bottom:1px solid var(--border);">Agent</th>';
+  html += '<th style="text-align:center;padding:5px 6px;border-bottom:1px solid var(--border);">Done</th>';
+  html += '<th style="text-align:center;padding:5px 6px;border-bottom:1px solid var(--border);">Failed</th>';
+  html += '<th style="text-align:center;padding:5px 6px;border-bottom:1px solid var(--border);">Rate</th>';
+  html += '<th style="text-align:left;padding:5px 6px;border-bottom:1px solid var(--border);">Utilization</th>';
+  html += '</tr>';
+  for (const agent of state.agents) {
+    const done = agent.tasksCompleted;
+    const fail = agent.tasksFailed;
+    const rate = done + fail > 0 ? ((done / (done+fail))*100).toFixed(0) : '—';
+    const util = done > 0 ? Math.min(100, Math.round((agent.totalWorkTimeSec / Math.max(1, (Date.now()-state.startTime)/1000)) * 100)) : 0;
+    html += `<tr>
+      <td style="padding:5px 6px;border-bottom:1px solid var(--border);color:${agent.color};font-weight:600;">${agent.id}</td>
+      <td style="text-align:center;padding:5px 6px;border-bottom:1px solid var(--border);color:var(--green);">${done}</td>
+      <td style="text-align:center;padding:5px 6px;border-bottom:1px solid var(--border);color:var(--red2);">${fail}</td>
+      <td style="text-align:center;padding:5px 6px;border-bottom:1px solid var(--border);color:${parseFloat(rate)>=90?'var(--green)':parseFloat(rate)>=80?'var(--yellow)':'var(--red2)'};">${rate}%</td>
+      <td style="padding:5px 6px;border-bottom:1px solid var(--border);">
+        <div class="util-bar-wrap">
+          <div class="util-bar"><div class="util-bar-fill" style="width:${util}%;background:${agent.color};"></div></div>
+          <span style="font-size:10px;color:var(--text3);min-width:28px;">${util}%</span>
+        </div>
+      </td>
+    </tr>`;
+  }
+  html += '</table>';
+  el.innerHTML = html;
+}
+
+function renderFailureTab() {
+  if (state.activeTab !== 'failures') return;
+  const el = document.getElementById('failure-tab-content');
+  if (state.failedTasks.length === 0) {
+    el.innerHTML = '<div class="empty-state">No failures recorded yet</div>';
+    return;
+  }
+
+  // Group by reason
+  const byReason = {};
+  for (const t of state.failedTasks) {
+    const r = t.failureReason || 'unknown';
+    if (!byReason[r]) byReason[r] = [];
+    byReason[r].push(t);
+  }
+
+  let html = `<table class="failure-table">
+    <thead><tr><th>Failure Reason</th><th>Count</th><th>Example Task</th><th>Agent</th></tr></thead><tbody>`;
+  for (const [reason, tasks] of Object.entries(byReason).sort((a,b)=>b[1].length-a[1].length)) {
+    const ex = tasks[tasks.length - 1];
+    html += `<tr>
+      <td><span class="failure-code">${reason}</span><br><span style="color:var(--text3);font-size:10px;">${FAILURE_REASONS[reason]||reason}</span></td>
+      <td style="text-align:center;font-weight:700;color:var(--red2);">${tasks.length}</td>
+      <td><span style="font-family:var(--mono);font-size:10px;color:var(--text3);">${ex.id}</span><br>${ex.subject}</td>
+      <td style="color:var(--text2);">${ex.agentId}</td>
+    </tr>`;
+  }
+  html += '</tbody></table>';
+  el.innerHTML = html;
+}
+
+// ============================================================
+// CLOCK
+// ============================================================
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toTimeString().slice(0, 8);
+  setTimeout(updateClock, 1000);
+}
+
+// ============================================================
+// TABS
+// ============================================================
+
+function switchTab(name) {
+  state.activeTab = name;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById(`tab-${name}`).classList.add('active');
+  renderPerfTab();
+  renderFailureTab();
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+
+function statusLabel(s) {
+  return { idle:'Idle', working:'Working', awaiting_mfa:'MFA Wait', awaiting_captcha:'CAPTCHA', awaiting_review:'Review', error:'Error', in_progress:'Active', awaiting_error:'Error' }[s] || s;
+}
+
+function intvLabel(t) {
+  return { mfa:'MFA Required', captcha:'CAPTCHA Challenge', review:'Human Review', syserror:'System Error' }[t] || t;
+}
+
+function elapsedStr(startedAt) {
+  if (!startedAt) return '';
+  const sec = Math.round((Date.now() - new Date(startedAt).getTime()) / 1000);
+  if (sec < 60) return `${sec}s`;
+  return `${Math.floor(sec/60)}m ${sec%60}s`;
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ============================================================
+// BOOT
+// ============================================================
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Try to load JSON files via fetch; fall back to embedded data
+  Promise.allSettled([
+    fetch('data/agents.json').then(r=>r.json()),
+    fetch('data/tasks.json').then(r=>r.json()),
+    fetch('data/synthetic-data.json').then(r=>r.json())
+  ]).then(results => {
+    // Could merge fetched data here for a more data-driven approach
+    // For the demo, we use embedded DATA constants above
+    init();
+  });
+});
+</script>
+</body>
+</html>

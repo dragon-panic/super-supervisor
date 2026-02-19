@@ -1,0 +1,70 @@
+{
+  "agents": [
+    {
+      "id": "EPIC-01",
+      "name": "Demographics Bot Alpha",
+      "type": "epic_demographics",
+      "system": "EPIC EMR",
+      "version": "2.3.1",
+      "capabilities": ["update_demographics", "verify_demographics", "search_patient"],
+      "credentials": { "username": "bot.alpha@rivervalleyhealth.org", "mfaEnabled": true },
+      "performance": { "avgTaskTimeSec": 55, "historicalSuccessRate": 0.94 },
+      "color": "#3b82f6"
+    },
+    {
+      "id": "EPIC-02",
+      "name": "Demographics Bot Beta",
+      "type": "epic_demographics",
+      "system": "EPIC EMR",
+      "version": "2.3.1",
+      "capabilities": ["update_demographics", "verify_demographics", "search_patient"],
+      "credentials": { "username": "bot.beta@rivervalleyhealth.org", "mfaEnabled": true },
+      "performance": { "avgTaskTimeSec": 60, "historicalSuccessRate": 0.92 },
+      "color": "#6366f1"
+    },
+    {
+      "id": "AETNA-01",
+      "name": "Aetna Claim Bot",
+      "type": "payor_claim",
+      "system": "Aetna Provider Portal",
+      "version": "1.8.4",
+      "capabilities": ["check_claim_status", "request_claim_detail"],
+      "credentials": { "username": "rcm.bot@rivervalleyhealth.org", "mfaEnabled": true },
+      "performance": { "avgTaskTimeSec": 45, "historicalSuccessRate": 0.91 },
+      "color": "#8b5cf6"
+    },
+    {
+      "id": "UHC-01",
+      "name": "UHC Claim Bot",
+      "type": "payor_claim",
+      "system": "UnitedHealthcare Portal",
+      "version": "1.6.2",
+      "capabilities": ["check_claim_status", "check_prior_auth"],
+      "credentials": { "username": "rcm.bot@rivervalleyhealth.org", "mfaEnabled": true },
+      "performance": { "avgTaskTimeSec": 50, "historicalSuccessRate": 0.89 },
+      "color": "#ec4899"
+    },
+    {
+      "id": "BCBS-01",
+      "name": "BCBS Claim Bot",
+      "type": "payor_claim",
+      "system": "BlueCross BlueShield Portal",
+      "version": "1.9.0",
+      "capabilities": ["check_claim_status", "verify_eligibility"],
+      "credentials": { "username": "rcm.bot2@rivervalleyhealth.org", "mfaEnabled": false },
+      "performance": { "avgTaskTimeSec": 40, "historicalSuccessRate": 0.96 },
+      "color": "#14b8a6"
+    },
+    {
+      "id": "ELIG-01",
+      "name": "Eligibility Bot",
+      "type": "eligibility",
+      "system": "Multi-Payor Gateway",
+      "version": "3.1.0",
+      "capabilities": ["verify_eligibility", "check_prior_auth"],
+      "credentials": { "username": "elig.bot@rivervalleyhealth.org", "mfaEnabled": false },
+      "performance": { "avgTaskTimeSec": 30, "historicalSuccessRate": 0.97 },
+      "color": "#f59e0b"
+    }
+  ]
+}
